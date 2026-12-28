@@ -7,7 +7,6 @@ function ShopProductCard({ product, frame }) {
     const p = product?.raw ? product : normalizeProduct(product);
     if (!p) return null;
     const src = imgUrl(p.image);
-    const frameSrc = imgUrl(frame?.imageUrl);
 
     return (
         <article className="ks-card">
@@ -17,12 +16,11 @@ function ShopProductCard({ product, frame }) {
                     {p.isFeatured && <span className="ks-label ks-label-hot">Nổi bật</span>}
                     {(p.tags ?? []).slice(0, 2).map((t) => <span key={t} className="ks-label ks-label-tag">{t}</span>)}
                 </div>
-                <div className={frameSrc ? "ks-card-image ks-card-image--framed" : "ks-card-image"}>
+                <div className="ks-card-image">
                     {src ? (
                         <img className="ks-card-photo" src={src} alt={p.name} loading="lazy" decoding="async"
                             onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />
                     ) : <span className="ks-card-noimg">KIDO EDU</span>}
-                    {frameSrc && <img className="ks-card-frame" src={frameSrc} alt="" />}
                 </div>
                 <h3 className="ks-card-name" title={p.name}>{p.name}</h3>
                 {p.options.length > 0 && (

@@ -1,16 +1,12 @@
 
 import useMediaQuery from "@mui/material/useMediaQuery";
-import Zalo from "../../assets/user/zalo.png";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faFacebookMessenger } from '@fortawesome/free-brands-svg-icons';
 import { faArrowUp, faLocationDot, faPhone, faEnvelope, faGlobe } from '@fortawesome/free-solid-svg-icons';
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import logo from "../../assets/user/Logo.png";
 import '../../components/user/css/Footer.css'
-import axios from "axios";
-import MobileSupport from "../../components/user/MobileSupport";
-import ChatbotWidget from "../../components/user/ChatbotWidget";
+import ContactSupport from "../../components/user/ContactSupport";
 
 export default function Footer({ home = false }) {
     const compact = useMediaQuery("(max-width: 1024px)");
@@ -31,33 +27,7 @@ export default function Footer({ home = false }) {
     const scrollToTop = () => {
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
-    const [banners, setBanners] = useState([]);
-    const needsBanners = !compact && !home;
-    const loadBanners = async () => {
-        const res = await axios.get(`${process.env.REACT_APP_API_URL}/banners`);
-        setBanners(res.data);
-    };
 
-    useEffect(() => {
-        if (needsBanners) loadBanners().catch(() => {});
-    }, [needsBanners]);
-    const getBanner = (id) => banners.find(b => b.id === id);
-    const BannerBox = ({ id, label, className }) => {
-        const banner = getBanner(id);
-        return (
-            <div className={className}>
-                {banner?.imageUrl ? (
-                    <img
-                        src={`${process.env.REACT_APP_API_URL}${banner.imageUrl}`}   // Rất quan trọng
-                        alt={label}
-                        className='banner-img'
-                    />
-                ) : (
-                    <span>{label}</span>
-                )}
-            </div>
-        );
-    };
     return (
         <footer className={`mt-1 border-top border-3${home ? ' kido-home-footer' : ''}`}>
             <div style={{ backgroundColor: "#ECECE6", color: "#8a8a8a" }}>
@@ -293,117 +263,15 @@ export default function Footer({ home = false }) {
             <div className="bg-light d-none d-lg-block">
                 <div className="d-flex justify-content-center align-items-center" style={{ color: "#444a43", height: "50px", backgroundColor: "#444a43" }}>
                     <div className="mb-0 text-light">Copyright © 2025 KidoEdu, All Rights Reserved.</div>
-                    {!compact && <>
-                        <a
-                            href="https://zalo.me/0789636979"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            <div
-                                style={{
-                                    position: 'fixed',
-                                    bottom: '160px',
-                                    right: '20px',
-                                    display: 'flex',
-                                    borderRadius: '50%',
-                                    backgroundColor: '#0000',
-                                    justifyContent: 'center',
-                                    alignItems: 'center',
-                                    color: 'white',
-                                    cursor: 'pointer',
-                                    boxShadow: '0 4px 10px rgba(0,0,0,0.3)',
-                                    zIndex: 9999
-                                }}
-                                className="pulse-animation"   // 👈 thêm class
-                            >
-
-                                <img
-                                    src={Zalo}
-                                    style={{
-                                        width: '60px',
-                                        height: '60px',
-                                        borderRadius: '50%',
-                                    }}
-                                    alt="Logo zalo"
-                                />
-
-                            </div>
-                        </a>
-                        <div
-                            style={{
-                                position: 'fixed',
-                                bottom: '90px',
-                                right: '20px',
-                                width: '60px',
-                                height: '60px',
-                                borderRadius: '50%',
-                                backgroundColor: '#0084FF',
-                                display: 'flex',
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                                color: 'white',
-                                cursor: 'pointer',
-                                boxShadow: '0 4px 10px rgba(0,0,0,0.3)',
-                                zIndex: 9999
-                            }}
-                            className="bounce-animation"   // 👈 thêm class
-                        >
-                            <FontAwesomeIcon icon={faFacebookMessenger} size="lg" />
-                        </div>
-
-                        {showScroll && (
-                            <div onClick={scrollToTop} style={{
-                                position: 'fixed',
-                                bottom: '20px',
-                                right: '90px',
-                                width: '44px',
-                                height: '44px',
-                                borderRadius: '50%',
-                                display: 'flex',
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                                cursor: 'pointer',
-                                fontSize: "30px",
-                                color: "#dc3545",
-                                zIndex: 9998
-                            }}>
-                                <FontAwesomeIcon icon={faArrowUp} />
-                            </div>
-                        )}
-                    </>}
                 </div>
-                {!compact && <>
-                    <a href="tel:0789 636 979" className="hotline-bubble" aria-label="Gọi ngay">
-                        <i className="bi bi-telephone-fill"></i>
-                        <span className="hotline-tip">Gọi 0789 636 979</span>
-                    </a>
-
-                    <div className="hotline-banner">
-                        <div className="hotline-icon">
-                            <i className="bi bi-phone"></i>
-                        </div>
-
-                        <div className="hotline-text">
-                            <div>Hotline - Zalo</div>
-                            <strong
-                                className="shine"
-
-                            >
-                                0789 636 979
-                            </strong>
-                        </div>
-
-                        <a className="zalo-badge" href="https://zalo.me/0789 636 979" target="_blank" rel="noreferrer" aria-label="Chat Zalo"></a>
-                    </div>
-                </>}
             </div>
-
-            {!compact && !home && <>
-                <BannerBox id={7} label="F — Sticker Trái nhỏ" className="sticker-left-a-h" />
-                <BannerBox id={8} label="E — Sticker Phải" className="sticker-right-u-h" />
-            </>}
-            {compact ? <MobileSupport key={pathname} productDetail={productDetail} /> : <ChatbotWidget />}
-        </footer >
+            {!compact && showScroll && (
+                <button type="button" className="ks-scroll-top" onClick={scrollToTop} aria-label="Lên đầu trang">
+                    <FontAwesomeIcon icon={faArrowUp} />
+                </button>
+            )}
+            <ContactSupport key={pathname} productDetail={compact && productDetail} />
+        </footer>
 
 
     )

@@ -2,14 +2,13 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronRight, Headphones, ShieldCheck, Truck, Zap, RotateCcw } from "lucide-react";
 import hero from "../../assets/user/home-stem-hero.jpg";
-import BannerMarquee from "../../components/user/shop/BannerMarquee";
+import { useCategoryGroups } from "../../components/user/shop/categoryGroups";
 import ProductRail from "../../components/user/shop/ProductRail";
 import ScrollLoader from "../../components/user/shop/ScrollLoader";
 import ShopProductCard, { ShopProductSkeleton } from "../../components/user/shop/ShopProductCard";
 import { HOTLINE, HOTLINE_TEL } from "../../components/user/shop/shopUtils";
 import { useSEO } from "../../hooks/useSEO";
 import useViewedProducts from "../../hooks/useViewedProducts";
-import { fetchBannersApi, fetchBannersSlideApi } from "../../services/Banner";
 import { fetchAllProductsApi, fetchHomeProductsApi } from "../../services/Product";
 import { getHomeDataUltraFast } from "../../services/promotion";
 
@@ -53,14 +52,37 @@ function SectionHead({ title, to, children }) {
     );
 }
 
+function CategorySection({ group }) {
+    const [near, setNear] = useState(false);
+    const [products, setProducts] = useState(null);
+    const categoryId = group.rootIds.join(",");
+
+    useEffect(() => {
+        if (!near || !categoryId) return;
+        const controller = new AbortController();
+        fetchAllProductsApi({ category_id: categoryId, limit: 12, sort: "newest" }, controller.signal)
+            .then((res) => setProducts(Array.isArray(res?.data) ? res.data.slice(0, 12) : []))
+            .catch(() => { if (!controller.signal.aborted) setProducts([]); });
+        return () => controller.abort();
+    }, [near, categoryId]);
+
+    if ((!categoryId && !group.loading) || products?.length === 0) return null;
+    return (
+        <section className="ks-box ks-category-section" aria-label={group.name}>
+            {categoryId && !near && <ScrollLoader onReach={() => setNear(true)} />}
+            <SectionHead title={group.name} to={group.to} />
+            <ProductRail products={products ?? []} loading={!products} label={group.name} />
+        </section>
+    );
+}
+
 export default function Home() {
+    const groups = useCategoryGroups();
     const [home, setHome] = useState(null);
     const [failed, setFailed] = useState(false);
     const [reload, setReload] = useState(0);
     const [promotions, setPromotions] = useState([]);
     const [promoTab, setPromoTab] = useState(0);
-    const [banners, setBanners] = useState([]);
-    const [slides, setSlides] = useState([]);
     const [tab, setTab] = useState("featured");
     const [feed, setFeed] = useState({ items: [], page: 0, lastPage: 1, loading: false, failed: false });
     const viewed = useViewedProducts();
@@ -73,8 +95,6 @@ export default function Home() {
 
     useEffect(() => {
         let active = true;
-        fetchBannersApi().then((d) => active && Array.isArray(d) && setBanners(d)).catch(() => { });
-        fetchBannersSlideApi().then((d) => active && Array.isArray(d) && setSlides(d)).catch(() => { });
         getHomeDataUltraFast().then((d) => {
             if (active && Array.isArray(d)) setPromotions(d.filter((p) => p.products?.length));
         }).catch(() => { });
@@ -98,10 +118,6 @@ export default function Home() {
             .catch(() => setFeed((f) => ({ ...f, loading: false, failed: true })));
     };
 
-    const featuredFrame = banners.find(({ id }) => id === 11);
-    const newFrame = banners.find(({ id }) => id === 10);
-    // Banner id 1 là dải khuyến mãi trên cùng (hiển thị trong Header), không đưa vào slider
-    const campaignSlides = slides.filter((b) => b?.imageUrl && b.id !== 1);
     const loading = !home && !failed;
 
     const deals = useMemo(() => {
@@ -112,8 +128,8 @@ export default function Home() {
     const deal = deals[Math.min(promoTab, deals.length - 1)];
 
     const tabs = [
-        { key: "featured", label: "Nổi bật", list: home?.featuredProducts ?? [], frame: featuredFrame, to: "/featuredproducts" },
-        { key: "new", label: "Mới về", list: home?.newProducts ?? [], frame: newFrame, to: "/newproduct" },
+        { key: "featured", label: "Nổi bật", list: home?.featuredProducts ?? [], to: "/featuredproducts" },
+        { key: "new", label: "Mới về", list: home?.newProducts ?? [], to: "/newproduct" },
     ];
     const current = tabs.find((t) => t.key === tab);
     // Danh sách của tab trước, rồi tới các sản phẩm còn lại tải thêm khi lướt
@@ -126,22 +142,13 @@ export default function Home() {
             <div className="ks-container">
                 <h1 className="visually-hidden">KIDO EDU – Thiết bị giáo dục, công nghệ và chuyển đổi số</h1>
 
-                {/* Banner chính */}
-                <section aria-label="Chương trình nổi bật">
-                    <div className="ks-hero-main">
-                        {campaignSlides.length ? (
-                            <BannerMarquee banners={campaignSlides} />
-                        ) : (
-                            <div className="ks-hero-fallback">
-                                <div>
-                                    <p className="ks-eyebrow">Công nghệ giáo dục</p>
-                                    <p className="ks-hero-title">Thiết bị cho lớp học <span>hiện đại</span></p>
-                                    <Link to="/store" className="ks-btn ks-btn-primary">Mua sắm ngay <ChevronRight size={18} /></Link>
-                                </div>
-                                <img src={hero} alt="Học sinh lắp ráp robot trong lớp học STEM" width="1250" height="937" fetchpriority="high" />
-                            </div>
-                        )}
+                <section className="ks-hero" aria-labelledby="home-hero">
+                    <div>
+                        <p className="ks-eyebrow">Công nghệ giáo dục</p>
+                        <p className="ks-hero-title" id="home-hero">Thiết bị cho lớp học <span>hiện đại</span></p>
+                        <Link to="/store" className="ks-btn ks-btn-primary">Mua sắm ngay <ChevronRight size={18} /></Link>
                     </div>
+                    <img src={hero} alt="Học sinh lắp ráp robot trong lớp học STEM" width="1250" height="937" fetchPriority="high" />
                 </section>
 
                 {/* Khuyến mãi online */}
@@ -159,12 +166,14 @@ export default function Home() {
                                 ))}
                             </div>
                         )}
-                        <ProductRail products={deal.products} frame={featuredFrame} label={deal.name} />
+                        <ProductRail products={deal.products} label={deal.name} />
                         <div className="ks-deals-foot">
                             <Link to="/store?discount=1" className="ks-btn ks-btn-light">Xem tất cả khuyến mãi <ChevronRight size={16} /></Link>
                         </div>
                     </section>
                 )}
+
+                {groups.map((group) => <CategorySection key={group.key} group={group} />)}
 
                 {/* Gợi ý theo tab */}
                 <section className="ks-box" aria-labelledby="home-suggest">
@@ -186,7 +195,7 @@ export default function Home() {
                         </div>
                     ) : suggestions.length ? (
                         <div className="ks-grid" aria-busy={feed.loading}>
-                            {suggestions.map((p) => <ShopProductCard key={p.productId} product={p} frame={listed.has(p.productId) ? current.frame : undefined} />)}
+                            {suggestions.map((p) => <ShopProductCard key={p.productId} product={p} />)}
                             {feed.loading && Array.from({ length: 5 }, (_, i) => <ShopProductSkeleton key={`sk${i}`} />)}
                         </div>
                     ) : (

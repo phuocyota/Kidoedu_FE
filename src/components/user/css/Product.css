@@ -36,18 +36,6 @@
     transform: scale(1.05);
 }
 
-/* Badge nhỏ phía dưới ảnh */
-.product-small-badge {
-    position: absolute;
-    bottom: 6px;
-    right: 6px;
-    height: 50px;
-    background: rgba(255, 255, 255, 0.9);
-    padding: 2px 6px;
-    border-radius: 8px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, .1);
-}
-
 .product-card {
     width: 100%;
     max-width: 360px;

@@ -17,12 +17,13 @@ export function loadCategories() {
 }
 
 const EMPTY = normalizeCategories([]);
+const LOADING = { ...EMPTY, loading: true };
 
 export function useCategories() {
-    const [state, setState] = useState(cache ?? EMPTY);
+    const [state, setState] = useState(cache ?? LOADING);
     useEffect(() => {
         let active = true;
-        loadCategories().then((c) => active && setState(c)).catch(() => { });
+        loadCategories().then((c) => active && setState(c)).catch(() => active && setState(EMPTY));
         return () => { active = false; };
     }, []);
     return state;

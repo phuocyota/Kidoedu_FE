@@ -10,7 +10,7 @@ import { CartContext } from '../../hooks/CartContext';
 import { openPhoneAuth } from '../../components/user/PhoneAuthModal';
 import CategoryGroupCards from '../../components/user/shop/CategoryGroupCards';
 import { useCategoryGroups } from '../../components/user/shop/categoryGroups';
-import { HOTLINE, HOTLINE_TEL, imgUrl } from '../../components/user/shop/shopUtils';
+import { HOTLINE, HOTLINE_TEL } from '../../components/user/shop/shopUtils';
 
 const pageLinks = [
     { to: "/store", label: "Cửa hàng" },
@@ -63,37 +63,6 @@ function CategoryPeek({ groups, pathname }) {
                 ))}
             </ul>
         </nav>
-    );
-}
-
-/** Dải banner khuyến mãi trên cùng (banner id 1), nằm trên cả header và cuộn đi theo trang. */
-function TopPromo() {
-    const [banner, setBanner] = useState(null);
-    useEffect(() => {
-        let active = true;
-        axios.get(`${process.env.REACT_APP_API_URL}/banners/1`)
-            .then(({ data }) => active && data?.imageUrl && setBanner(data))
-            .catch(() => { });
-        return () => { active = false; };
-    }, []);
-    if (!banner) return null;
-    const alt = banner.content || "Chương trình khuyến mãi KIDO EDU";
-    // Lặp ảnh thành 2 nửa giống hệt nhau, trượt -50% để chạy ngang liền mạch
-    const half = Array.from({ length: 4 }, (_, i) => (
-        <img key={i} src={imgUrl(banner.imageUrl)} alt={i === 0 ? alt : ""} draggable="false" />
-    ));
-    const track = (
-        <div className="ks-top-promo-track">
-            <div className="ks-top-promo-half">{half}</div>
-            <div className="ks-top-promo-half" aria-hidden="true">{half}</div>
-        </div>
-    );
-    return (
-        <div className="ks-top-promo">
-            {banner.linkUrl
-                ? <a href={banner.linkUrl} target="_blank" rel="noopener noreferrer" aria-label={alt}>{track}</a>
-                : track}
-        </div>
     );
 }
 
@@ -182,8 +151,6 @@ export default function Header() {
     );
 
     return (
-        <>
-        <TopPromo />
         <header className={location.pathname === "/" ? "ks-header is-home" : "ks-header"}>
             <div className="ks-mainbar">
                 <div className="ks-container ks-mainbar-inner">
@@ -297,6 +264,5 @@ export default function Header() {
                 </div>
             )}
         </header>
-        </>
     );
 }

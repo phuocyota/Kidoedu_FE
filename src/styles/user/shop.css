@@ -38,19 +38,6 @@ html { scrollbar-gutter: stable; }
 .ks-muted { color: var(--ks-muted); margin: 0; }
 .ks-center { display: flex; justify-content: center; margin-top: 16px; }
 
-/* ------------------------------ Dải khuyến mãi trên cùng ------------------------------ */
-.ks-top-promo { background: #072f80; overflow: hidden; }
-.ks-top-promo a { display: block; }
-.ks-top-promo-track { display: flex; width: max-content; animation: ks-marquee 40s linear infinite; }
-.ks-top-promo:hover .ks-top-promo-track { animation-play-state: paused; }
-.ks-top-promo-half { display: flex; flex-shrink: 0; }
-.ks-top-promo img { display: block; height: 56px; width: auto; max-width: none; flex-shrink: 0; }
-@keyframes ks-marquee { to { transform: translateX(-50%); } }
-@media (max-width: 600px) {
-    .ks-top-promo img { height: 34px; }
-    .ks-top-promo-track { animation-duration: 25s; }
-}
-
 /* ------------------------------ Header ------------------------------ */
 .ks-header { position: sticky; top: var(--ks-safe-top); z-index: 1030; box-shadow: 0 1px 0 var(--ks-line); }
 .ks-mainbar, .ks-navbar { background: linear-gradient(90deg, var(--ks-logo-blue-2), var(--ks-logo-blue) 55%, #2a7bf0); color: #fff; }
@@ -187,21 +174,7 @@ html { scrollbar-gutter: stable; }
 .ks-detail-tags { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 .ks-detail-tags .ks-label { font-size: .78rem; }
 .ks-card-image { position: relative; aspect-ratio: 1; display: grid; place-items: center; margin-bottom: 10px; }
-.ks-card-photo { max-width: 100%; max-height: 100%; object-fit: contain; transition: transform .25s; }
-.ks-card:hover .ks-card-photo { transform: translateY(-4px); }
-.ks-card-image--framed {
-    --ks-frame-inset-top: 8%;
-    --ks-frame-inset-x: 8%;
-    --ks-frame-inset-bottom: 16%;
-}
-.ks-card-image--framed > .ks-card-photo {
-    position: absolute;
-    top: var(--ks-frame-inset-top);
-    left: var(--ks-frame-inset-x);
-    width: calc(100% - 2 * var(--ks-frame-inset-x));
-    height: calc(100% - var(--ks-frame-inset-top) - var(--ks-frame-inset-bottom));
-}
-.ks-card-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; z-index: 1; pointer-events: none; }
+.ks-card-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .ks-card-noimg { color: #b3bdc9; font-weight: 800; letter-spacing: .1em; }
 .ks-card-name { font-size: .9rem; font-weight: 500; line-height: 1.4; margin: 0 0 6px; min-height: 2.8em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ks-card-link:hover .ks-card-name { color: var(--ks-brand-2); }
@@ -238,24 +211,18 @@ html { scrollbar-gutter: stable; }
 
 /* ------------------------------ Trang chủ ------------------------------ */
 .ks-detail-grid > *, .ks-detail-info > *, .ks-mainbar-inner > * { min-width: 0; }
-.ks-hero-main { background: #fff; border-radius: var(--ks-radius); overflow: hidden; }
-.ks-bm { overflow: hidden; height: clamp(180px, 24vw, 300px); }
-.ks-bm-track { display: flex; width: max-content; height: 100%; animation: ks-marquee 36s linear infinite; }
-.ks-bm:hover .ks-bm-track, .ks-bm:focus-within .ks-bm-track { animation-play-state: paused; }
-.ks-bm-half { display: flex; flex-shrink: 0; height: 100%; }
-.ks-bm-item { height: 100%; flex-shrink: 0; padding-right: 10px; }
-.ks-bm-item a { display: block; height: 100%; }
-.ks-bm-item img { display: block; height: 100%; width: auto; max-width: none; border-radius: 10px; }
-.ks-hero-main .carousel-image { height: clamp(200px, 26vw, 320px); object-fit: contain; background: #fff; display: block; }
-.ks-hero-main .carousel-tabs { background: #fff; padding: 0; border-top: 1px solid var(--ks-line); overflow-x: auto; justify-content: flex-start; flex-wrap: nowrap; }
-.ks-hero-main .carousel-tab { flex: 1; padding: 10px 12px; font-size: .84rem; white-space: nowrap; color: var(--ks-muted); border-bottom: 2px solid transparent; }
-.ks-hero-main .carousel-tab.active { color: var(--ks-ink); font-weight: 700; border-bottom-color: var(--ks-accent-2); }
-.ks-hero-fallback { display: grid; grid-template-columns: 1fr 1fr; height: 100%; min-height: 260px; background: var(--ks-brand); color: #fff; }
-.ks-hero-fallback > div { padding: 28px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 14px; }
-.ks-hero-fallback img { width: 100%; height: 100%; object-fit: cover; }
+.ks-hero {
+    position: relative; overflow: hidden; border-radius: var(--ks-radius);
+    background: linear-gradient(110deg, var(--ks-brand), var(--ks-logo-blue-2) 55%); color: #fff;
+}
+.ks-hero > div { position: relative; z-index: 1; width: 52%; padding: 26px 4%; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.ks-hero img { position: absolute; inset: 0 0 0 auto; width: 52%; height: 100%; object-fit: cover; object-position: center 42%; mask-image: linear-gradient(to right, transparent, black 20%); }
 .ks-eyebrow { margin: 0; color: var(--ks-accent); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 800; }
 .ks-hero-title { margin: 0; font-size: clamp(1.4rem, 3vw, 2.3rem); font-weight: 800; line-height: 1.15; }
-.ks-hero-title span { color: var(--ks-accent); }
+.ks-hero-title span { display: block; color: var(--ks-accent); }
+.ks-category-section .ks-section-head { flex-wrap: nowrap; }
+.ks-category-section .ks-more { flex-shrink: 0; }
+.ks-category-section .ks-sk-img { margin-block: 26px 11px; }
 
 .ks-deals { margin-top: 14px; border-radius: var(--ks-radius); padding: 14px 16px 16px; background: linear-gradient(180deg, #d70018 0, #ff5a3c 120px, #ffe3dc 120px, #fff5f2 100%); }
 .ks-deals-head { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 20px; margin-bottom: 12px; color: #fff; }
@@ -507,7 +474,7 @@ html { scrollbar-gutter: stable; }
     .ks-tabbar > a[aria-current] { color: var(--ks-logo-blue); font-weight: 700; }
     .ks-tabbar .ks-popup { top: auto; right: 6px; bottom: calc(100% + 8px); }
     .ks-shell { padding-bottom: calc(56px + var(--ks-safe-bottom)); }
-    .ks-shell .ks-mobile-support { bottom: calc(70px + var(--ks-safe-bottom)); --ks-panel-height: calc(100dvh - 146px - var(--ks-lift) - var(--ks-safe-top) - var(--ks-safe-bottom)); }
+    .ks-shell .ks-contact-support { bottom: calc(70px + var(--ks-safe-bottom)); --ks-panel-height: calc(100dvh - 146px - var(--ks-lift) - var(--ks-safe-top) - var(--ks-safe-bottom)); }
 
     html:has(.ks-shell) { scroll-padding-top: calc(64px + env(safe-area-inset-top, 0px)); }
     .ks-groups { grid-template-columns: 1fr; gap: 10px; }
@@ -517,14 +484,15 @@ html { scrollbar-gutter: stable; }
     .ks-page { padding-top: 8px; }
     .ks-box { padding: 12px; margin-top: 10px; }
     .ks-section-head h2 { font-size: 1.1rem; }
-    .ks-hero-main .carousel-image { height: auto; aspect-ratio: 2 / 1; }
-    .ks-bm { height: 150px; }
-    .ks-hero-fallback { grid-template-columns: 1.2fr 1fr; min-height: 180px; }
-    .ks-hero-fallback > div { padding: 14px; }
+    .ks-hero > div { width: 56%; padding: 16px 12px; gap: 10px; }
+    .ks-hero img { width: 48%; }
+    .ks-hero .ks-eyebrow { font-size: .64rem; letter-spacing: .05em; }
+    .ks-hero .ks-btn { padding: 8px 10px; font-size: .84rem; }
     .ks-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .ks-rail-track { grid-auto-columns: calc((100% - 10px) / 2); gap: 8px; }
     .ks-rail-btn { display: none; }
-    .ks-card-link { padding: 10px; }
+    .ks-card-link, .ks-category-section .ks-card-skeleton { padding: 10px; }
+    .ks-category-section .ks-sk-img { margin-bottom: 8px; }
     .ks-card-name { font-size: .84rem; }
     .ks-card-price strong { font-size: .95rem; }
     .ks-deals { padding: 12px 10px; }

@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import ShopProductCard, { ShopProductSkeleton } from "./ShopProductCard";
 
 /** Dải sản phẩm cuộn ngang có nút trái/phải. */
-export default function ProductRail({ products = [], loading = false, frame, label = "Danh sách sản phẩm" }) {
+export default function ProductRail({ products = [], loading = false, label = "Danh sách sản phẩm" }) {
     const ref = useRef(null);
     const scroll = (dir) => {
         const el = ref.current;
@@ -19,7 +19,7 @@ export default function ProductRail({ products = [], loading = false, frame, lab
                 {loading
                     ? Array.from({ length: 5 }, (_, i) => <div role="listitem" key={i}><ShopProductSkeleton /></div>)
                     : products.map((p) => (
-                        <div role="listitem" key={p.productId ?? p.id}><ShopProductCard product={p} frame={frame} /></div>
+                        <div role="listitem" key={p.productId ?? p.id}><ShopProductCard product={p} /></div>
                     ))}
             </div>
             <button type="button" className="ks-rail-btn ks-rail-next" onClick={() => scroll(1)} aria-label="Xem sản phẩm tiếp theo">

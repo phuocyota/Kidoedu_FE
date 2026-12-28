@@ -117,45 +117,6 @@ input[type=number] {
   align-items: center;
 }
 
-/* pulse (phóng to thu nhỏ nhịp nhàng) */
-@keyframes pulse {
-  0% {
-    transform: scale(1);
-  }
-
-  50% {
-    transform: scale(1.15);
-  }
-
-  100% {
-    transform: scale(1);
-  }
-}
-
-.pulse-animation {
-  animation: pulse 1.5s infinite;
-}
-
-/* bounce (nhảy lên nhẹ) */
-@keyframes bounce {
-
-  0% {
-    transform: scale(1);
-  }
-
-  50% {
-    transform: scale(1.15);
-  }
-
-  100% {
-    transform: scale(1);
-  }
-}
-
-.bounce-animation {
-  animation: bounce 1.2s infinite;
-}
-
 .custom-dropdown .dropdown-menu {
   min-width: unset !important;
   width: auto !important;

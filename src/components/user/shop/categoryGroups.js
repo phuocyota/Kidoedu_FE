@@ -51,6 +51,9 @@ export function groupCategories(roots) {
 }
 
 export function useCategoryGroups() {
-    const { roots } = useCategories();
-    return useMemo(() => groupCategories(roots), [roots]);
+    const { roots, loading } = useCategories();
+    return useMemo(() => {
+        const groups = groupCategories(roots);
+        return loading ? groups.map((group) => ({ ...group, loading: true })) : groups;
+    }, [roots, loading]);
 }

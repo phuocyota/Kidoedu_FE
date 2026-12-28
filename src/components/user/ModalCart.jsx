@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import Slider from "react-slick";
-import axios from "axios";
 import { CartContext } from "../../hooks/CartContext";
 import "../../components/user/css/ModalBuy.css";
 import { addToCartHelper } from "../../utils/addToCartHelper";
@@ -30,13 +29,6 @@ export default function ModalCart({ show, onClose, product }) {
   const [navThumb, setNavThumb] = useState(null);
 
   const { addToCartContext, setCartCount } = useContext(CartContext);
-
-  // ------------------------ Load Banners ------------------------
-  useEffect(() => {
-    axios
-      .get(`${process.env.REACT_APP_API_URL}/banners/13`)
-      .catch(() => { });
-  }, []);
 
   // ------------------------ Modal UX Effects ------------------------
   useEffect(() => {

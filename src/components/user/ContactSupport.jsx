@@ -6,9 +6,9 @@ import Zalo from "../../assets/user/zalo.png";
 import ChatbotWidget from "./ChatbotWidget";
 import { HOTLINE, HOTLINE_TEL } from "./shop/shopUtils";
 
-const messengerUrl = import.meta.env.REACT_APP_MESSENGER_URL;
+const messengerUrl = import.meta.env.REACT_APP_MESSENGER_URL?.trim();
 
-export default function MobileSupport({ productDetail }) {
+export default function ContactSupport({ productDetail }) {
     const [panel, setPanel] = useState(null);
     const root = useRef(null);
     const trigger = useRef(null);
@@ -32,6 +32,7 @@ export default function MobileSupport({ productDetail }) {
         window.addEventListener("resize", position);
         return () => {
             observer.disconnect();
+            anchor.style.removeProperty("--ks-lift");
             window.removeEventListener("scroll", position);
             window.removeEventListener("resize", position);
         };
@@ -57,27 +58,30 @@ export default function MobileSupport({ productDetail }) {
     }, [panel]);
 
     return (
-        <div className="ks-mobile-support" ref={root}>
+        <div className="ks-contact-support" ref={root}>
             <button type="button" ref={trigger} className="ks-support-fab"
-                aria-label={panel ? "Đóng hỗ trợ" : "Cần hỗ trợ?"} aria-expanded={!!panel}
+                aria-expanded={!!panel}
                 onClick={() => setPanel(panel ? null : "menu")}>
-                {panel ? <X /> : <Headset />}
+                {panel ? <X aria-hidden="true" /> : <Headset aria-hidden="true" />}
+                {panel ? "Đóng" : "Liên hệ"}
             </button>
             {panel === "menu" && (
                 <nav className="ks-support-menu" aria-label="Kênh hỗ trợ">
-                    <a href={HOTLINE_TEL}><Phone size={20} /> Hotline {HOTLINE}</a>
-                    <a href="https://zalo.me/0789636979" target="_blank" rel="noopener noreferrer">
-                        <img src={Zalo} width="20" height="20" alt="" /> Zalo
-                    </a>
-                    <a href={messengerUrl || "https://www.messenger.com/"} target="_blank" rel="noopener noreferrer">
-                        <FontAwesomeIcon icon={faFacebookMessenger} /> Messenger
-                    </a>
                     <button type="button" onClick={() => { setPanel("chat"); trigger.current.focus(); }}>
                         <Bot size={20} /> Chat với KidoBot
                     </button>
+                    <a href="https://zalo.me/0789636979" target="_blank" rel="noopener noreferrer">
+                        <img src={Zalo} width="20" height="20" alt="" /> Zalo
+                    </a>
+                    {messengerUrl && (
+                        <a href={messengerUrl} target="_blank" rel="noopener noreferrer">
+                            <FontAwesomeIcon icon={faFacebookMessenger} /> Messenger
+                        </a>
+                    )}
+                    <a href={HOTLINE_TEL}><Phone size={20} /> Hotline {HOTLINE}</a>
                 </nav>
             )}
-            <ChatbotWidget mobileOpen={panel === "chat"} />
+            <ChatbotWidget open={panel === "chat"} />
         </div>
     );
 }

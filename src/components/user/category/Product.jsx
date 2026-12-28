@@ -1,10 +1,9 @@
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { useState, useMemo, useRef } from "react";
 import { Link } from "react-router-dom";
 import ModalCart from "../ModalCart";
 import ModalBuy from "../ModalBuy";
 import { pickRibbonFromStatus } from "../../../hooks/useUiUtils";
 import "../css/Product.css";
-import axios from "axios";
 import AnimateCard from "../AnimateCard";
 const PLACEHOLDER_IMG = "https://placehold.co/600x600?text=No+Image";
 
@@ -110,16 +109,6 @@ export default function Product({ prod }) {
             console.error("Lỗi khi lấy sản phẩm:", err);
         }
     };
-    const [banners, setBanners] = useState([]);
-    // Stable axios instance
-    const loadBanners = async () => {
-        const res = await axios.get(`${process.env.REACT_APP_API_URL}/banners/12`);
-        setBanners(res.data);
-    };
-
-    useEffect(() => {
-        loadBanners();
-    }, []);
     const handleAddToCart = () => fetchProductAndOpen(id, "cart");
     const handleBuy = () => fetchProductAndOpen(id, "buy");
 
@@ -269,17 +258,6 @@ export default function Product({ prod }) {
                                 alt={name || "product"}
                                 className="product-image-store"
                                 onError={(e) => (e.currentTarget.src = PLACEHOLDER_IMG)}
-                            />
-
-
-
-                            {/* Badge nhỏ phía dưới ảnh (tuỳ bạn) */}
-                            <img
-                                height={22}
-                                className="product-small-badge"
-                                src={process.env.REACT_APP_API_URL + banners.imageUrl}
-                                alt=""
-
                             />
                         </div>
 
