@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Boxes, BookOpen, Bot, GraduationCap, House, LayoutGrid, Sun } from "lucide-react";
+import { BookOpen, Bot, GraduationCap, House, LayoutGrid, Sun } from "lucide-react";
 import { useCategories } from "../../../hooks/useCategories";
 import { slugify } from "./shopUtils";
 
@@ -19,10 +19,6 @@ const GROUPS = [
     },
     { key: "sach-tai-lieu", name: "Sách & tài liệu", sub: "Hàng vật lý", icon: BookOpen, match: [/^sach/, /^tai lieu/] },
     { key: "khoa-hoc", name: "Khóa học & ngôn ngữ", sub: "Hàng số, không cần giao", icon: GraduationCap, match: [/^khoa hoc/] },
-    {
-        key: "giai-phap", name: "Giải pháp trọn gói", sub: "Tư vấn theo nhu cầu", icon: Boxes, badge: "Mới", match: [],
-        items: [{ id: "bao-gia", name: "Nhận báo giá", to: "/quotation" }],
-    },
 ];
 // Danh mục mới tạo trong admin mà chưa thuộc nhóm nào vẫn phải hiện ra
 const OTHER = { key: "khac", name: "Danh mục khác", sub: "Sản phẩm khác", icon: LayoutGrid };
@@ -43,11 +39,11 @@ export function groupCategories(roots) {
     }
     buckets.forEach((b) => b.sort((x, y) => x.order - y.order));
     const itemsOf = (list) => [...list, ...list.flatMap((r) => r.children)].map(toItem);
-    const groups = GROUPS.map(({ match, items, ...group }, i) => ({
+    const groups = GROUPS.map(({ match, ...group }, i) => ({
         ...group,
-        to: items ? items[0].to : groupStoreHref(group.key),
+        to: groupStoreHref(group.key),
         rootIds: buckets[i].map((x) => x.root.id),
-        items: items ?? itemsOf(buckets[i].map((x) => x.root)),
+        items: itemsOf(buckets[i].map((x) => x.root)),
     }));
     if (rest.length) groups.push({ ...OTHER, to: groupStoreHref(OTHER.key), rootIds: rest.map((r) => r.id), items: itemsOf(rest) });
     // Khi danh mục đã tải xong thì bỏ nhóm không có gì để bấm

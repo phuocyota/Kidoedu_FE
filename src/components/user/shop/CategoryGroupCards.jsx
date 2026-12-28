@@ -9,11 +9,10 @@ export default function CategoryGroupCards({ limit = Infinity }) {
     return (
         <ul className="ks-groups">
             {groups.map((g, i) => (
-                <li key={g.key} id={limit === Infinity ? g.key : undefined} className={g.badge ? "ks-group is-featured" : "ks-group"}>
+                <li key={g.key} id={limit === Infinity ? g.key : undefined} className="ks-group">
                     <div className="ks-group-head">
                         <span className={`ks-group-no ks-tone-${i % 5}`} aria-hidden="true">{i + 1}</span>
                         <div><h3>{g.name}</h3><p>{g.sub}</p></div>
-                        {g.badge && <span className="ks-group-badge">{g.badge}</span>}
                     </div>
                     <div className="ks-group-chips">
                         {g.items.slice(0, limit).map((c) => <Link key={c.id} to={c.to}>{c.name}</Link>)}

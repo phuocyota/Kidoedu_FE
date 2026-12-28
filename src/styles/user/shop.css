@@ -165,13 +165,10 @@ html { scrollbar-gutter: stable; }
 .ks-categories > p { color: var(--ks-muted); margin: 0 0 16px; }
 .ks-groups { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .ks-group { background: #fff; border: 1px solid var(--ks-line); border-radius: 14px; padding: 18px; min-height: 140px; scroll-margin-top: 130px; }
-.ks-group.is-featured { border-color: var(--ks-primary); box-shadow: 0 0 0 1px var(--ks-primary); }
 .ks-group-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
 .ks-group-head h3 { margin: 0; font-size: 1rem; font-weight: 700; color: #111827; }
 .ks-group-head p { margin: 2px 0 0; font-size: .8rem; color: #6b7280; }
 .ks-group-no { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 10px; font-weight: 700; }
-.ks-group.is-featured .ks-group-no { background: #e0ecff; color: #2f5fc4; }
-.ks-group-badge { margin-left: auto; padding: 2px 10px; border-radius: 999px; background: var(--ks-primary); color: #fff; font-size: .72rem; font-weight: 600; }
 .ks-group-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .ks-group-chips a { padding: 5px 11px; border-radius: 7px; background: #f3f4f6; color: #374151; font-size: .82rem; }
 .ks-group-chips a:hover { background: #e0ecff; color: var(--ks-primary); }
@@ -486,7 +483,7 @@ html { scrollbar-gutter: stable; }
     .ks-catnav a svg { width: 48px; height: 48px; padding: 11px; border-radius: 14px; background: #fff; color: var(--ks-logo-blue); }
     .ks-home { position: relative; margin-top: -92px; }
 
-    /* Thanh danh mục hiện khi lướt ngược lên */
+    /* Thanh danh mục hiện khi đã lướt qua đầu trang */
     .ks-catpeek {
         display: block; position: absolute; inset: 100% 0 auto; z-index: -1; background: inherit; border-bottom: 3px solid var(--ks-accent);
         transform: translateY(-100%); visibility: hidden; transition: transform .2s, visibility .2s;

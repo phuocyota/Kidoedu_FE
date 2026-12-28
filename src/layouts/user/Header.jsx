@@ -41,31 +41,23 @@ function MegaMenu({ onClose }) {
     );
 }
 
-// Các trang có danh sách sản phẩm: lướt ngược lên thì hiện lại danh mục
+// Các trang có danh sách sản phẩm: lướt qua đầu trang thì hiện thanh danh mục
 const browsingPages = /^\/($|store|newproduct|featuredproducts|search|productdetail)/;
 
-/** Điện thoại: thanh danh mục hiện dưới ô tìm kiếm khi lướt ngược lên, ẩn khi lướt xuống. */
+/** Điện thoại: thanh danh mục hiện dưới ô tìm kiếm khi đã lướt qua đầu trang. */
 function CategoryPeek({ groups, pathname }) {
     const [shown, setShown] = useState(false);
     useEffect(() => {
         setShown(false);
         if (!browsingPages.test(pathname)) return undefined;
         const topZone = pathname === "/" ? 260 : 60; // đầu trang chủ đã có sẵn hàng icon danh mục
-        let last = window.scrollY;
-        const onScroll = () => {
-            // Chặn trên ở cuối trang để cú nảy của iOS không bị tính là lướt lên
-            const y = Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight);
-            if (y < topZone) setShown(false);
-            else if (Math.abs(y - last) < 6) return;
-            else setShown(y < last);
-            last = y;
-        };
+        const onScroll = () => setShown(window.scrollY >= topZone);
         window.addEventListener("scroll", onScroll, { passive: true });
         return () => window.removeEventListener("scroll", onScroll);
     }, [pathname]);
     return (
         <nav className={shown ? "ks-catpeek is-shown" : "ks-catpeek"} aria-label="Danh mục nhanh">
-            <ul>
+            <ul onClick={() => window.scrollTo(0, 0)}>
                 {groups.map((g) => (
                     <li key={g.key}><Link to={g.to}><g.icon size={17} aria-hidden="true" />{g.name}</Link></li>
                 ))}

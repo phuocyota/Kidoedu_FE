@@ -250,7 +250,7 @@ export default function ProductListing({ title, preset = {}, itemFilter, showCat
                         </div>
                     ) : !loading && !shown.length ? (
                         <div className="ks-empty">
-                            <p>{q ? <>Không tìm thấy sản phẩm phù hợp với <q>{q}</q>.</> : "Không có sản phẩm phù hợp với bộ lọc."}</p>
+                            <p>Không có sản phẩm nào.</p>
                             {hasFilters && <button type="button" className="ks-btn ks-btn-outline" onClick={clearFilters}>Xoá bộ lọc</button>}
                             {!hasFilters && <Link to="/store" className="ks-btn ks-btn-outline">Xem tất cả sản phẩm</Link>}
                         </div>
