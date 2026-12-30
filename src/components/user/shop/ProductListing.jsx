@@ -116,6 +116,21 @@ export default function ProductListing({ title, preset = {}, itemFilter, showCat
 
     const clearFilters = () => update({ min: "", max: "", brand: "", discount: "", featured: "", sort: "" });
     const visibleBrands = brands.filter((b) => b.productCount > 0 || selectedBrands.includes(String(b.id)));
+    const showBrandRow = (cat || groupKey) && (visibleBrands.length >= 2 || selectedBrands.length > 0);
+    const toggleBrand = (id) => {
+        const next = selectedBrands.includes(id) ? selectedBrands.filter((v) => v !== id) : [...selectedBrands, id];
+        update({ brand: next.join(",") });
+    };
+    const brandButtons = visibleBrands.map((b) => {
+        const id = String(b.id);
+        const selected = selectedBrands.includes(id);
+        return (
+            <button key={id} type="button" aria-pressed={selected} className={selected ? "is-active" : undefined}
+                onClick={() => toggleBrand(id)}>
+                {b.name}{!showBrandRow && ` (${b.productCount})`}
+            </button>
+        );
+    });
     const brandLabel = selectedBrands.length > 1
         ? `Thương hiệu (${selectedBrands.length})`
         : brands.find((b) => String(b.id) === selectedBrands[0])?.name ?? "Thương hiệu";
@@ -177,6 +192,12 @@ export default function ProductListing({ title, preset = {}, itemFilter, showCat
                         </ul>
                     )}
 
+                    {showBrandRow && (
+                        <div className="ks-brand-row" role="group" aria-label="Thương hiệu">
+                            {brandButtons}
+                        </div>
+                    )}
+
                     <div className="ks-filters">
                         <span className="ks-filter-label"><Filter size={15} aria-hidden="true" /> Lọc</span>
                         <details className="ks-filter-drop">
@@ -192,22 +213,13 @@ export default function ProductListing({ title, preset = {}, itemFilter, showCat
                                 ))}
                             </div>
                         </details>
-                        {visibleBrands.length > 0 && (
+                        {!showBrandRow && visibleBrands.length > 0 && (
                             <details className="ks-filter-drop ks-brand-filter">
                                 <summary className={brand ? "is-active" : undefined}>
                                     {brandLabel} <ChevronDown size={14} aria-hidden="true" />
                                 </summary>
                                 <div className="ks-filter-pop">
-                                    {visibleBrands.map((b) => {
-                                        const id = String(b.id);
-                                        const selected = selectedBrands.includes(id);
-                                        return (
-                                            <button key={id} type="button" aria-pressed={selected} className={selected ? "is-active" : undefined}
-                                                onClick={() => update({ brand: (selected ? selectedBrands.filter((v) => v !== id) : [...selectedBrands, id]).join(",") })}>
-                                                {b.name} ({b.productCount})
-                                            </button>
-                                        );
-                                    })}
+                                    {brandButtons}
                                 </div>
                             </details>
                         )}
