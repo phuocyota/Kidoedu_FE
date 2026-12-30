@@ -5,14 +5,11 @@ import hero from "../../assets/user/home-stem-hero.jpg";
 import { useCategoryGroups } from "../../components/user/shop/categoryGroups";
 import ProductRail from "../../components/user/shop/ProductRail";
 import ScrollLoader from "../../components/user/shop/ScrollLoader";
-import ShopProductCard, { ShopProductSkeleton } from "../../components/user/shop/ShopProductCard";
 import { HOTLINE, HOTLINE_TEL } from "../../components/user/shop/shopUtils";
 import { useSEO } from "../../hooks/useSEO";
 import useViewedProducts from "../../hooks/useViewedProducts";
 import { fetchAllProductsApi, fetchHomeProductsApi } from "../../services/Product";
 import { getHomeDataUltraFast } from "../../services/promotion";
-
-const FEED_PAGES = 4; // trang chủ tự tải tối đa 4 trang rồi dẫn sang cửa hàng, để khách còn xuống được chân trang
 
 const services = [
     { icon: ShieldCheck, title: "Hàng chính hãng", detail: "Bảo hành theo nhà sản xuất", to: "/warrantypolicy" },
@@ -84,7 +81,6 @@ export default function Home() {
     const [promotions, setPromotions] = useState([]);
     const [promoTab, setPromoTab] = useState(0);
     const [tab, setTab] = useState("featured");
-    const [feed, setFeed] = useState({ items: [], page: 0, lastPage: 1, loading: false, failed: false });
     const viewed = useViewedProducts();
 
     useSEO({
@@ -109,15 +105,6 @@ export default function Home() {
         return () => { active = false; };
     }, [reload]);
 
-    const loadFeed = () => {
-        setFeed((f) => ({ ...f, loading: true, failed: false }));
-        fetchAllProductsApi({ page: feed.page + 1, limit: 20, sort: "newest" })
-            .then((res) => setFeed((f) => ({
-                items: [...f.items, ...(res?.data ?? [])], page: f.page + 1, lastPage: res?.meta?.last_page ?? 1, loading: false, failed: false,
-            })))
-            .catch(() => setFeed((f) => ({ ...f, loading: false, failed: true })));
-    };
-
     const loading = !home && !failed;
 
     const deals = useMemo(() => {
@@ -132,10 +119,6 @@ export default function Home() {
         { key: "new", label: "Mới về", list: home?.newProducts ?? [], to: "/newproduct" },
     ];
     const current = tabs.find((t) => t.key === tab);
-    // Danh sách của tab trước, rồi tới các sản phẩm còn lại tải thêm khi lướt
-    const listed = new Set(current.list.map((p) => p.productId));
-    const suggestions = [...current.list, ...feed.items.filter((p) => !listed.has(p.productId))];
-    const feedDone = feed.page >= Math.min(FEED_PAGES, feed.lastPage);
 
     return (
         <main className="ks-page ks-home">
@@ -186,31 +169,15 @@ export default function Home() {
                             ))}
                         </div>
                     </SectionHead>
-                    {loading ? (
-                        <div className="ks-grid">{Array.from({ length: 10 }, (_, i) => <ShopProductSkeleton key={i} />)}</div>
-                    ) : failed ? (
+                    {failed ? (
                         <div className="ks-empty">
                             <p>Không thể tải sản phẩm lúc này.</p>
                             <button type="button" className="ks-btn ks-btn-outline" onClick={() => { setFailed(false); setReload((r) => r + 1); }}>Thử lại</button>
                         </div>
-                    ) : suggestions.length ? (
-                        <div className="ks-grid" aria-busy={feed.loading}>
-                            {suggestions.map((p) => <ShopProductCard key={p.productId} product={p} />)}
-                            {feed.loading && Array.from({ length: 5 }, (_, i) => <ShopProductSkeleton key={`sk${i}`} />)}
-                        </div>
+                    ) : loading || current.list.length ? (
+                        <ProductRail key={tab} products={current.list} loading={loading} label={current.label} />
                     ) : (
                         <div className="ks-empty"><p>Chưa có sản phẩm trong mục này.</p></div>
-                    )}
-                    {home && !feed.loading && !feed.failed && !feedDone && <ScrollLoader key={feed.page} onReach={loadFeed} />}
-                    {feed.failed && (
-                        <div className="ks-center">
-                            <button type="button" className="ks-btn ks-btn-outline" onClick={loadFeed}>Tải thêm sản phẩm</button>
-                        </div>
-                    )}
-                    {feedDone && (
-                        <div className="ks-center">
-                            <Link to="/store" className="ks-btn ks-btn-outline">Xem tất cả sản phẩm <ChevronRight size={16} /></Link>
-                        </div>
                     )}
                 </section>
 
