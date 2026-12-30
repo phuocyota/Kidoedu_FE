@@ -6,12 +6,15 @@ import { CartProvider } from "./hooks/CartContext";
 import LoadPage from "./hooks/LoadPage";
 import ChristmasTheme from "./components/christmas/ChristmasTheme";
 import { captureReferral } from "./utils/referral";
+import { startTracking } from "./utils/tracking";
 
 function App() {
   const location = useLocation();
   useEffect(() => {
     captureReferral();
   }, [location]);
+
+  useEffect(() => startTracking(location.pathname), [location.pathname]);
 
   return (
     <>

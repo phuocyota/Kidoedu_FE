@@ -4,6 +4,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import { NavLink } from "react-router-dom";
 import { CartContext } from "../../hooks/CartContext";
 import { useSEO } from "../../hooks/useSEO";
+import { trackProductClick } from "../../utils/tracking";
 
 export default function Quotation({ apiBase = `${process.env.REACT_APP_API_URL}` }) {
   const [products, setProducts] = useState([]);
@@ -161,9 +162,10 @@ export default function Quotation({ apiBase = `${process.env.REACT_APP_API_URL}`
                       <br />
                       <button
                         className="btn btn-sm btn-outline-primary mt-2"
-                        onClick={() =>
-                          window.open(`/productdetail/${p.productId}`, "_blank")
-                        }
+                        onClick={() => {
+                          trackProductClick(String(p.productId));
+                          window.open(`/productdetail/${p.productId}`, "_blank");
+                        }}
                       >
                         Xem thêm
                       </button>
