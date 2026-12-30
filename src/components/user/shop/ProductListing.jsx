@@ -4,7 +4,7 @@ import { ChevronDown, ChevronRight, Filter, X } from "lucide-react";
 import ShopProductCard, { ShopProductSkeleton } from "./ShopProductCard";
 import ProductRail from "./ProductRail";
 import ScrollLoader from "./ScrollLoader";
-import { categoryIcon } from "./shopUtils";
+import { categoryIcon, imgUrl } from "./shopUtils";
 import { fetchAllProductsApi, fetchBrandsApi } from "../../../services/Product";
 import { loadCategories, useCategories } from "../../../hooks/useCategories";
 import { groupCategories } from "./categoryGroups";
@@ -56,6 +56,7 @@ export default function ProductListing({ title, preset = {}, itemFilter, showCat
     const discount = params.get("discount") === "1";
 
     const [brands, setBrands] = useState([]);
+    const [failedLogos, setFailedLogos] = useState(() => new Set());
     const [items, setItems] = useState([]);
     const [page, setPage] = useState(1);
     const [meta, setMeta] = useState({ total: 0, last_page: 0 });
@@ -124,10 +125,16 @@ export default function ProductListing({ title, preset = {}, itemFilter, showCat
     const brandButtons = visibleBrands.map((b) => {
         const id = String(b.id);
         const selected = selectedBrands.includes(id);
+        const logo = showBrandRow && imgUrl(b.logoUrl);
+        const showLogo = logo && !failedLogos.has(logo);
         return (
             <button key={id} type="button" aria-pressed={selected} className={selected ? "is-active" : undefined}
-                onClick={() => toggleBrand(id)}>
-                {b.name}{!showBrandRow && ` (${b.productCount})`}
+                data-logo={showLogo || undefined} onClick={() => toggleBrand(id)}>
+                {showLogo ? (
+                    <img src={logo} alt={b.name} loading="lazy"
+                        onError={() => setFailedLogos((prev) => new Set(prev).add(logo))} />
+                ) : b.name}
+                {!showBrandRow && ` (${b.productCount})`}
             </button>
         );
     });
