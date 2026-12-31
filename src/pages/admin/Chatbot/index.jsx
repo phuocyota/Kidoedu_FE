@@ -1,11 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
-import axios from "axios";
+import api from "../../../utils/axiosClient";
 import "bootstrap/dist/css/bootstrap.min.css";
-
-/* ================== API ================== */
-const api = axios.create({
-    baseURL: `${process.env.REACT_APP_API_URL}/chatbot`,
-});
 
 /* ================== MAIN COMPONENT ================== */
 export default function ChatbotScriptManager() {
@@ -28,7 +23,7 @@ export default function ChatbotScriptManager() {
         setLoading(true);
         setError("");
         try {
-        const res = await api.get("/nodes");
+        const res = await api.get("/chatbot/nodes");
 
         const mapped = {};
         let startKey = null;
@@ -84,7 +79,7 @@ export default function ChatbotScriptManager() {
 
     const updateNode = (updated) => {
         return runMutation(async () => {
-            await api.put(`/nodes/${updated.id}`, { content: updated.text });
+            await api.put(`/chatbot/nodes/${updated.id}`, { content: updated.text });
             updateLocalNode(updated);
             setNotice("Đã lưu nội dung.");
         }, "Không lưu được nội dung.");
@@ -99,7 +94,7 @@ export default function ChatbotScriptManager() {
         }
 
         return runMutation(async () => {
-        const res = await api.post("/nodes", {
+        const res = await api.post("/chatbot/nodes", {
             key,
             content: "",
         });
@@ -125,7 +120,7 @@ export default function ChatbotScriptManager() {
         if (!window.confirm(`Xóa bước “${key}”?`)) return;
 
         return runMutation(async () => {
-        await api.delete(`/nodes/${script[key].id}`);
+        await api.delete(`/chatbot/nodes/${script[key].id}`);
 
         const nextKey = Object.keys(script).find((candidate) => candidate !== key) || null;
         setScript((prev) => {
@@ -222,7 +217,7 @@ function NodeEditor({ node, allKeys, onChange, onDelete, onSave, runMutation, bu
             i === index ? { ...o, [field]: value } : o
         );
 
-        await api.put(`/options/${opt.id}`, {
+        await api.put(`/chatbot/options/${opt.id}`, {
             label: field === "label" ? value : opt.label,
             nextNodeKey: field === "next" ? value : opt.next,
         });
@@ -230,7 +225,7 @@ function NodeEditor({ node, allKeys, onChange, onDelete, onSave, runMutation, bu
     }, "Không lưu được lựa chọn.");
 
     const addOption = () => runMutation(async () => {
-        const res = await api.post("/options", {
+        const res = await api.post("/chatbot/options", {
             nodeId: node.id,
             label: "Option mới",
             nextNodeKey: "",
@@ -252,7 +247,7 @@ function NodeEditor({ node, allKeys, onChange, onDelete, onSave, runMutation, bu
 
     const removeOption = (i) => runMutation(async () => {
         const opt = node.options[i];
-        await api.delete(`/options/${opt.id}`);
+        await api.delete(`/chatbot/options/${opt.id}`);
 
         onChange({
             ...node,

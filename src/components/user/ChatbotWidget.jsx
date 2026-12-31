@@ -8,7 +8,7 @@ const API = `${process.env.REACT_APP_API_URL}/chatbot`;
 export default function ChatbotWidget({ open }) {
     const [messages, setMessages] = useState([]);
     const [options, setOptions] = useState([]);
-    const [currentKey, setCurrentKey] = useState(null);
+    const startKey = useRef(null);
     const isInit = useRef(false);
 
     /* ================= LOAD START NODE ================= */
@@ -29,9 +29,9 @@ export default function ChatbotWidget({ open }) {
             return;
         }
 
+        startKey.current = startNode.key;
         pushBot(startNode.content);
-        setOptions(fixDeadEnd(startNode.options));
-        setCurrentKey(startNode.key);
+        setOptions(startNode.options || []);
     };
 
     /* ================= HELPERS ================= */
@@ -43,11 +43,11 @@ export default function ChatbotWidget({ open }) {
         setMessages(prev => [...prev, { from: "user", text }]);
     };
 
-    const fixDeadEnd = (opts = []) => {
-        if (!opts || opts.length === 0) {
-            return [{ label: "⬅️ Quay lại menu", nextNodeKey: "welcome" }];
+    const fixDeadEnd = (opts, key) => {
+        if (!opts?.length && key !== startKey.current) {
+            return [{ label: "⬅️ Quay lại menu", nextNodeKey: startKey.current }];
         }
-        return opts;
+        return opts || [];
     };
 
     /* ================= CLICK OPTION ================= */
@@ -57,14 +57,18 @@ export default function ChatbotWidget({ open }) {
         pushUser(opt.label);
         setOptions([]);
 
-        const res = await axios.get(`${API}/nodes/${opt.nextNodeKey}`);
-        const node = res.data;
+        try {
+            const res = await axios.get(`${API}/nodes/${encodeURIComponent(opt.nextNodeKey)}`);
+            const node = res.data;
 
-        setTimeout(() => {
-            pushBot(node.content);
-            setOptions(fixDeadEnd(node.options));
-            setCurrentKey(node.key);
-        }, 300);
+            setTimeout(() => {
+                pushBot(node.content);
+                setOptions(fixDeadEnd(node.options, node.key));
+            }, 300);
+        } catch {
+            pushBot("Mình chưa tải được nội dung này. Bạn quay lại menu nhé!");
+            setOptions(fixDeadEnd());
+        }
     };
 
     return (
